@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — 2026-12-05（用户视角首屏 + 首访引导 + 试装反馈入口）
+
+- **README 双语首屏重排**：痛点三条 → 一句话 → 安装 → 60 秒上手 → 三页签表；版本流水账下沉。
+- **面板首访引导**：三步卡（选默认角色 / 配主体通道 / 路由调试），按钮直达角色与主体页签；`localStorage` 记已读，不改配置、不新增字段。
+- **页签叙事**：三个页签各一行用途说明。
+- **试装反馈入口**：`install-report` / `bug` / `feature` issue 模板 + README 反馈段 + Discussions；模板不要求上传人设正文。
+- 测试：新增 `test/client/guide.test.mjs`；全量 160 tests / pass 160 / fail 0（2026-12-05 实测）。
+
 ## 0.5.4 — 2026-11-28（远端读面收口 + 保存回读语义）
 
 - **P1 远端读面收口**：`panel.allowRemote=true` 且请求非回环时，`GET /config`（含主体绑定目标号）与 `GET /persona`（人设正文）→ **403 `read_only_remote`**；`GET /personas` 仍 200 但**脱敏**为 `key/name/origin/bound` 四字段（无目标号、无绝对路径、无头像/描述/字数）；`GET /resolve` 保留结构，`include_text=1` 对远端失效（防绕过 `/persona` 403）。回环行为不变；`allowRemote=false` 的非回环仍是 `403 not_loopback`。脱敏判据单一实现 `src/host/remote-view.js`。
