@@ -85,6 +85,7 @@
 - 装不上、用不了：提 issue 时选「试装反馈」模板，附 DSH 版本、插件版本、系统、安装方式和报错原文。
 - 发现 bug：选「Bug」模板，给复现步骤和日志。
 - 想要功能：选「功能建议」。
+- 用不上模板的问题：去 [Discussions](https://github.com/xkshct198570/dsh-persona-hub/discussions) 问。
 - 不需要上传任何人设正文；截图里的群号、头像请打码。
 
 ## 开发与测试
