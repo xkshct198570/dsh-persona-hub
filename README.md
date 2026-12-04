@@ -1,25 +1,35 @@
 # Persona Routing Hub · 人设路由中枢
 
-[**中文**](README.zh.md) | English
+[中文](README.zh.md) | English
 
-One persona asset set for the DeepSeek Harness web client and for every bot subject. Routing walks **subject → private/group channel → target id** and falls back one layer at a time; a disabled layer returns `null` so the caller can apply its own default. Local text only — no network requests, no memory writes.
+One place to decide which persona the web app and each QQ bot uses; resolution falls through layer by layer. Personas are plain local txt files, editable and hot-reloaded.
 
-> Current version **0.5.4**. DSH `>=0.2.2-rc.5 <0.3.0`, Node `>=22.13.0`. Web client only.
+## What it solves
 
-## Why it is useful
-
-- One place decides which persona the web client, QQ private chat and QQ group each use, falling back one layer at a time.
-- Switching a character takes one click and applies immediately; the panel's three tabs show the whole routing tree.
-- Persona bodies are plain local text files — edit and use, no memory writes, no network.
-- The panel and the Python gateway share one config mirror, so you never edit both sides.
-- Remote access is read-only and narrow: with it on, only a sanitized persona list is visible (no target ids, no paths); config and persona bodies stay loopback-only.
+- **Web persona vs QQ persona**: configure both sides once; switching a role takes one click and notifies the memory plugin.
+- **Private vs group personas**: resolve from bot to channel to target id, and stop at the first empty layer instead of leaking another persona.
+- **"Did it even apply?"**: three tabs expose the routing tree, and route debug names the exact layer that failed.
 
 ## Install
 
-- **Market**: search for “Persona Routing Hub / 人设路由中枢” in the DSH plugin market (once listed), install and enable.
-- **Release tarball**: `dsh plugin --profile <profile> add <dsh-persona-hub.tgz>`, or choose the tarball in the Plugins page.
-- **Local development**: install with `link:<absolute-path>` from the plugin manager; run `pnpm install` first and restart after code changes.
-- After enabling, a 🎭 entry appears in the sidebar. No API key and no external service are needed.
+- **One command**: `dsh plugin add dsh-persona-hub` (available once published on npm).
+- **Local development**: use `link:<absolute repo path>` in plugin management, or `npm link` then link the package.
+
+Requirements: DSH `>=0.2.2-rc.5`, Node `>=22`. A 🎭 entry appears in the sidebar; it takes effect when enabled, no restart needed.
+
+## 60-second quick start
+
+1. Personas: pick the web default persona (confirmation required); switching also notifies the memory plugin.
+2. Bots: add a bot (id + platform), set private/group defaults, add per-target bindings if needed.
+3. Debug: run route debug; a miss reports one of 11 downgrade reasons.
+
+## Three tabs
+
+| Tab | What it does |
+|---|---|
+| Personas | Web default persona, import/remove user copies, preview text |
+| Bots | Per-bot private/group defaults and target bindings |
+| Debug | Route debug, asset directory, hot reload, remote read-only switch |
 
 ## Use
 
@@ -72,6 +82,13 @@ Bot ids accept letters, digits and `. _ : -` (numeric QQ ids work), up to 128 ch
 ## Uninstall
 
 Uninstalling the plugin does not delete user data. Deleting `$DSH_HOME/persona-hub/` removes imported persona bodies, `meta.json`, and the cross-process `config.json`. The web client then falls back to no extra persona and a Python gateway falls back to its old logic; chat continues.
+
+## Feedback
+
+- Installation or runtime problems: use the "Install report" template with DSH/plugin versions, OS, install method and the exact error.
+- Bugs: use the "Bug" template with reproduction steps and logs.
+- Feature ideas: use the "Feature request" template.
+- Never upload persona text; mask group ids and avatars in screenshots.
 
 ## Development
 

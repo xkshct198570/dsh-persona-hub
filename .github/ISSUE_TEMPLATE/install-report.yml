@@ -1,0 +1,62 @@
+name: 试装反馈
+description: 装不上、侧栏没入口、启用报错——贴版本和报错原文，我会回。
+title: "[试装] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢试装。不需要上传任何人设正文；截图里的群号、头像请打码。
+        报错原文比描述有用：把终端或面板上的错误整段贴进来。
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      placeholder: "例如 0.5.4"
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      placeholder: "例如 0.2.2-rc.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - WSL
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: 安装方式
+      options:
+        - npm 命令
+        - link 本地目录
+        - GitHub 源
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: 卡在哪一步
+      description: 安装 / 重开 DSH / 侧栏没入口 / 启用报错 / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: 报错原文或日志
+      render: shell
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充（可选）
+      description: 同时装了哪些插件、是否改过配置

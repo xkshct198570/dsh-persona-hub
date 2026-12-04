@@ -1,0 +1,47 @@
+name: Bug
+description: 路由解析不对、面板异常、保存不生效——给复现步骤和日志。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不需要上传人设正文；贴日志和复现步骤即可。涉及隐私请打码。
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      placeholder: "例如 0.5.4"
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      placeholder: "例如 0.2.2-rc.5"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: "1. 主体/通道怎么配…\n2. 发一条什么消息…\n3. 解析结果…"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果（含报错原文）
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充（可选）
+      description: 路由调试输出的降级原因、截图

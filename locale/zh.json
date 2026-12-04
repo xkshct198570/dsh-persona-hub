@@ -162,5 +162,15 @@
   "settings.tab": "默认页签",
   "settings.tabDesc": "面板打开时的默认页签。",
   "settings.title": "设置（资产与面板）",
-  "settings.watchDesc": "监听资产目录与 meta.json；关闭后只在点「重新加载」时重读。"
+  "settings.watchDesc": "监听资产目录与 meta.json；关闭后只在点「重新加载」时重读。",
+  "page.guideTitle": "第一次用？按这三步走",
+  "page.guideStep1": "先在「角色与资产」选一个网页端默认角色；切角色会同步告诉记忆中枢。",
+  "page.guideStep2": "在「主体与通道」添加一个主体，给私聊和群聊各配默认角色。",
+  "page.guideStep3": "不确定为什么没生效，就去「调试与设置」跑一次路由调试。",
+  "page.guideOpenPersonas": "去角色",
+  "page.guideOpenBots": "去主体",
+  "page.guideDismiss": "知道了",
+  "page.tabHintPersonas": "角色资产：选网页端默认角色、导入或删除用户副本。",
+  "page.tabHintBots": "主体与通道：给每个 bot 配私聊/群聊默认角色和特例绑定。",
+  "page.tabHintDebug": "调试与设置：路由调试、资产目录、远程只读开关。"
 }

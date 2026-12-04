@@ -162,5 +162,15 @@
   "settings.tab": "Default tab",
   "settings.tabDesc": "Default tab when the panel opens.",
   "settings.title": "Settings (assets & panel)",
-  "settings.watchDesc": "Watch the asset directory and meta.json; when off, text is re-read only by clicking Reload."
+  "settings.watchDesc": "Watch the asset directory and meta.json; when off, text is re-read only by clicking Reload.",
+  "page.guideTitle": "First time? Three steps",
+  "page.guideStep1": "Pick the web default persona in Personas; switching also notifies the memory plugin.",
+  "page.guideStep2": "Add a bot in Bots, then set its private and group default personas.",
+  "page.guideStep3": "Not sure why nothing changed? Run route debug in Debug.",
+  "page.guideOpenPersonas": "Open Personas",
+  "page.guideOpenBots": "Open Bots",
+  "page.guideDismiss": "Got it",
+  "page.tabHintPersonas": "Persona assets: pick the web default, import or remove user copies.",
+  "page.tabHintBots": "Bots and channels: private/group defaults and per-target bindings.",
+  "page.tabHintDebug": "Debug: route resolution, asset directory, remote read-only switch."
 }
