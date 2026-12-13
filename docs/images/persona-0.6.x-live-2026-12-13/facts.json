@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:3080",
+  "redactedPaths": true,
+  "shots": [
+    "01-live-personas",
+    "03-live-resolve-dsh"
+  ],
+  "checks": {
+    "tabs": [
+      "Personas & assets",
+      "Bots & channels",
+      "Debug & settings"
+    ],
+    "saveDisabled": true,
+    "dshResolve": true,
+    "qqPrivateResolve": true,
+    "qqGroupResolve": true,
+    "importForm": true,
+    "botsVisible": true,
+    "readOnlyBanner": false
+  },
+  "issues": []
+}
