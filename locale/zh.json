@@ -112,7 +112,6 @@
   "page.error": "加载失败：{message}",
   "page.loading": "加载中…",
   "page.note": "网页端与各平台主体共用一套角色资产；按「主体 → 会话类型 → 目标号」逐层回落，任一层关闭即兜底。",
-  "page.reloadNeeded": "已保存。assets 组（目录/监听）需重挂插件后生效。",
   "page.reloaded": "已重新读取人设资产。",
   "page.saved": "已保存",
   "page.savedReadBackFailed": "已保存·回读失败，重启后以文件为准。",
@@ -150,7 +149,6 @@
   "settings.dirDesc": "人设正文目录；留空使用默认目录。",
   "settings.effectInstant": "即时",
   "settings.effectLabel": "生效",
-  "settings.effectReload": "重挂",
   "settings.groupAssets": "资产",
   "settings.groupPanel": "面板",
   "settings.pollInvalid": "轮询间隔需在 5000–600000 毫秒之间。",
@@ -172,5 +170,7 @@
   "page.guideDismiss": "知道了",
   "page.tabHintPersonas": "角色资产：选网页端默认角色、导入或删除用户副本。",
   "page.tabHintBots": "主体与通道：给每个 bot 配私聊/群聊默认角色和特例绑定。",
-  "page.tabHintDebug": "调试与设置：路由调试、资产目录、远程只读开关。"
+  "page.tabHintDebug": "调试与设置：路由调试、资产目录、远程只读开关。",
+  "page.refreshConfirm": "有未保存的修改，刷新会丢弃；继续？",
+  "res.dirtyHint": "解析按已保存的配置执行；先保存再试，避免结果与草稿不一致。"
 }

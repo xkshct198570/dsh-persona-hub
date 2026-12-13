@@ -48,6 +48,8 @@ if (!pkg.exports?.['./icon']) fail('exports 缺 ./icon（列表图标）')
 if (!pkg.exports?.['./locale/*.json']) fail('exports 缺 ./locale/*.json（市场元数据读取）')
 
 for (const f of pkg.files || []) {
+  // 否定项只从 npm 打包里排除（如 !docs/images 审计截图），不参与"条目存在"判据。
+  if (f.startsWith('!')) continue
   if (f.includes('*')) {
     const dir = join(root, dirname(f))
     if (!existsSync(dir) || readdirSync(dir).filter((x) => x !== '.gitkeep').length === 0) fail(`files glob 无内容：${f}`)

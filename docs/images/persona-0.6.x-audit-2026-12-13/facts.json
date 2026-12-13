@@ -1,0 +1,151 @@
+{
+  "url": "http://127.0.0.1:3989/",
+  "viewport": "1440x900",
+  "shots": [
+    "01-personas-guide",
+    "02-personas",
+    "06-debug-settings",
+    "07-dirty-resolve-disabled",
+    "03-bots",
+    "04-import-form",
+    "05-delete-409-force",
+    "08-resolve-ok",
+    "09-resolve-dsh-disabled",
+    "09-resolve-chat-type-disabled",
+    "09-resolve-default-unset",
+    "10-readonly-shipped",
+    "11-error-state",
+    "12-narrow-personas",
+    "13-narrow-bots",
+    "14-narrow-debug"
+  ],
+  "checks": [
+    {
+      "name": "02-personas",
+      "vw": 1440,
+      "docSW": 1440,
+      "pageSW": 1160,
+      "pageCW": 1160,
+      "wide": []
+    },
+    {
+      "name": "06-debug-settings",
+      "vw": 1440,
+      "docSW": 1440,
+      "pageSW": 1160,
+      "pageCW": 1160,
+      "wide": []
+    },
+    {
+      "name": "03-bots",
+      "vw": 1440,
+      "docSW": 1440,
+      "pageSW": 1160,
+      "pageCW": 1160,
+      "wide": []
+    },
+    {
+      "name": "resolve-dsh-disabled",
+      "needles": [
+        "Web persona is disabled",
+        "网页端人设已关闭"
+      ]
+    },
+    {
+      "name": "resolve-chat-type-disabled",
+      "needles": [
+        "That chat type is disabled",
+        "该会话类型已关闭"
+      ]
+    },
+    {
+      "name": "resolve-default-unset",
+      "needles": [
+        "Default persona is empty for that layer",
+        "该层默认角色为空"
+      ]
+    },
+    {
+      "name": "10-readonly-shipped",
+      "vw": 1440,
+      "docSW": 1440,
+      "pageSW": 1160,
+      "pageCW": 1160,
+      "wide": []
+    },
+    {
+      "name": "12-narrow-personas",
+      "vw": 375,
+      "docSW": 375,
+      "pageSW": 375,
+      "pageCW": 375,
+      "wide": []
+    },
+    {
+      "name": "13-narrow-bots",
+      "vw": 375,
+      "docSW": 375,
+      "pageSW": 375,
+      "pageCW": 375,
+      "wide": []
+    },
+    {
+      "name": "14-narrow-debug",
+      "vw": 375,
+      "docSW": 375,
+      "pageSW": 375,
+      "pageCW": 375,
+      "wide": []
+    }
+  ],
+  "issues": [],
+  "guideVisible": true,
+  "tabStyles": [
+    {
+      "text": "Personas & assets",
+      "selected": "true",
+      "controls": "persona-hub-tab-personas",
+      "border": "rgba(0, 0, 0, 0.04)",
+      "borderWidth": "1px",
+      "bold": "600"
+    },
+    {
+      "text": "Bots & channels",
+      "selected": "false",
+      "controls": "persona-hub-tab-bots",
+      "border": "rgba(0, 0, 0, 0)",
+      "borderWidth": "1px",
+      "bold": "400"
+    },
+    {
+      "text": "Debug & settings",
+      "selected": "false",
+      "controls": "persona-hub-tab-debug",
+      "border": "rgba(0, 0, 0, 0)",
+      "borderWidth": "1px",
+      "bold": "400"
+    }
+  ],
+  "tabpanel": [
+    {
+      "id": "persona-hub-tab-personas",
+      "label": "Personas & assets"
+    }
+  ],
+  "dirInputAria": 1,
+  "dirInputValue": "/tmp/dsh-ui/persona-hub/prompts",
+  "settingsText": "Persona Routing Hub\n\nThe web client and every platform bot share one persona library; resolution falls back per bot → chat type → target, and any disabled layer yields the fallback.\n\nImport persona\nReload\nRefresh\nSave\nPersonas & assets\nBots & channels\nDebug & settings\nDebug: route resolution, asset directory, remote read-only switch.\nRouting debug\n\nResolve once against the current config to verify that disabled layers and missing keys fall back to null.\n\nSource\nWeb client (dsh)\nPlatform bot\nResolve\nSettings (assets & panel)\nAssets\nAsset directory\nDefault: /tmp/dsh-ui/persona-hub/prompts\nEffect: instant\n\nPersona text directory; leave empty to use the default directory.\n\nWatch changes\nDefault: on\nEffect: instant\n\nWatch the asset directory and meta.json; when off, text is re-read only by clicking Reload.\n\nPanel\nAllow remote access\nDefault: off\nEffect: instant\n\nAllow non-loopback reads of /persona-hub/api/*; only the webServer.host bind address is additionally allowed (loopback only by default).\n\nPoll interval (ms)\nDefault: 60000\nEffect: instant\n\nPanel auto-refresh interval in milliseconds (5000–600000).\n\nDefault tab\nDefault: Personas & assets\nEffect: instant\nPersonas & assets\nBots & c",
+  "dirtyTag": true,
+  "resolveDisabled": true,
+  "resolveHintVisible": true,
+  "refreshConfirm": true,
+  "watchStillOn": true,
+  "forceAsk": 1,
+  "resolveOk": true,
+  "saveReloadMsg": false,
+  "readOnlyVisible": true,
+  "noReloadAfterSave": true,
+  "errorVisible": true,
+  "recovered": true,
+  "pageErrors": []
+}

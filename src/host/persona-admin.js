@@ -9,10 +9,7 @@
  */
 import { accessSync, closeSync, constants, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import {
-  KEY_RE, SHIPPED_PROMPTS_DIR, charCount, loadMeta, readPersona, resolveMetaPath, resolvePromptsDir,
-} from './persona-store.js'
-import { isEnabled } from './config-values.js'
+import { KEY_RE, SHIPPED_PROMPTS_DIR, charCount, loadMeta, readPersona, resolveMetaPath, resolvePromptsDir } from './persona-store.js'
 
 const MAX_TEXT = 200_000
 const log = (line) => { try { console.log(line) } catch { /* noop */ } }
@@ -134,11 +131,17 @@ export function importPersona(cfg, input) {
   return { ok: true, key, chars, origin: 'user' }
 }
 
-/** 找出该 key 在 Config 里的引用（dsh 默认 / bot 默认 / 绑定）。 */
+/**
+ * 找出该 key 在 Config 里的引用（dsh 默认 / bot 默认 / 绑定）。
+ *
+ * 开关不影响“是否被引用”：**引用是配置事实，不是生效事实**。旧实现把 enabled=false 的
+ * 引用当成不存在，允许删掉角色，留下一条指向缺失资产的坏配置；再打开开关就静默无注入。
+ * 删除保护必须看全量引用，用户可走 force 二次确认。
+ */
 export function findPersonaUsage(config, key) {
   const k = String(key || '')
   const usages = []
-  if (isEnabled(config?.dsh?.enabled) && String(config?.dsh?.defaultPersona || '') === k) {
+  if (String(config?.dsh?.defaultPersona || '') === k) {
     usages.push({ where: 'dsh.defaultPersona' })
   }
   for (const [botId, bot] of Object.entries(config?.bots || {})) {

@@ -8,6 +8,7 @@
  *
  * 边界：不写记忆库、不接管 QQ 端人设；QQ 端路由仍在 Python 网关。
  */
+import { readFileSync } from 'node:fs'
 import { Config } from './src/host/config.js'
 import { createRoutes, PREFIX, applyIdentityHint } from './src/host/routes.js'
 import { installPersonaHook } from './src/host/hook.js'
@@ -20,6 +21,19 @@ export { Config }
 export const inject = ['webServer', 'systemPrompt']
 
 const log = (line) => { try { console.log(line) } catch { /* noop */ } }
+
+/**
+ * 包版本即对外 service 的版本（唯一真源 package.json，禁止再写死常量）。
+ * 读失败只降级成 '0.0.0'：版本展示不配让插件起不来。
+ */
+function packageVersion() {
+  try {
+    return String(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version || '0.0.0')
+  } catch {
+    return '0.0.0'
+  }
+}
+export const VERSION = packageVersion()
 
 export function apply(ctx, config) {
   // 启动瞬间 A（鲸忆）可能还没挂载：先试一次。失败时由 hook 首次 assemble 幂等补发一次。
@@ -37,7 +51,7 @@ export function apply(ctx, config) {
 
   // 对外 Service：B/网关/其他插件只走这一处；C 内部实现可换。
   ctx.provide('personaHub', {
-    version: '0.5.2',
+    version: VERSION,
     resolvePersona: resolver,
     explainResolve: (q) => (typeof resolver.explain === 'function' ? resolver.explain(q) : { persona: null, reason: 'resolve_error', layer: 'entry' }),
     getPersona: (key) => readPersona(config, key),

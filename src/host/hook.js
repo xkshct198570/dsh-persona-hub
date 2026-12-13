@@ -23,7 +23,7 @@ const CACHE_TTL_MS = 2000
  *   onFirstAssemble：首次 section.text 求值时调用一次的补发钩子（失败只落日志，不阻断注入）。
  */
 export function installPersonaHook(ctx, { config, log = () => {}, cacheTtlMs, onFirstAssemble } = {}) {
-  const cache = { key: '', text: '', exp: 0, mtime: 0 }
+  const cache = { key: '', text: '', exp: 0 }
   let disposed = false
   let firstAssembleFired = false
   const ttl = Number.isFinite(cacheTtlMs) && cacheTtlMs > 0 ? cacheTtlMs : CACHE_TTL_MS
@@ -73,8 +73,9 @@ export function installPersonaHook(ctx, { config, log = () => {}, cacheTtlMs, on
         }
         return ''
       }
-      cache.key = key; cache.text = got.text; cache.mtime = got.mtime; cache.exp = now + ttl
-      return got.text
+      // 空正文与网关同口径：没有可注入的内容，就不注册空段、也不缓存正文（exp=0 每次都重读）。
+      cache.key = key; cache.text = got.text.trim() ? got.text : ''; cache.exp = cache.text ? now + ttl : 0
+      return cache.text
     } catch (err) {
       log(`[persona-hub] persona inject fail-open: ${err?.message || 'error'}`)
       return ''

@@ -68,13 +68,13 @@ test('assets.dir 指向出厂目录：导入/删除拒绝，绝不改包内资�
   assert.equal(existsSync(join(SHIPPED_PROMPTS_DIR, 'bigfish.txt')), true, '包内 bigfish.txt 必须还在')
 }))
 
-test('引用扫描尊重 enabled 语义：显式 0/空串＝关闭，不算引用', () => withHome((cfg) => {
+test('引用扫描看全量引用：关闭的 dsh/通道也算（删除后不许留指向缺失资产的配置）', () => withHome((cfg) => {
   importPersona(cfg, { key: 'usedoff', text: 'u' })
   for (const off of [false, 0, '']) {
     const config = { dsh: { enabled: off, defaultPersona: 'usedoff' },
-      bots: { b1: { private: { enabled: true, defaultPersona: 'usedoff', bindings: {} }, group: { enabled: true, defaultPersona: '', bindings: {} } } } }
+      bots: { b1: { enabled: false, private: { enabled: false, defaultPersona: 'usedoff', bindings: {} }, group: { enabled: true, defaultPersona: '', bindings: {} } } } }
     const usage = findPersonaUsage(config, 'usedoff')
-    assert.equal(usage.some((row) => row.where === 'dsh.defaultPersona'), false, `dsh.enabled=${JSON.stringify(off)} 不应算引用`)
-    assert.equal(usage.some((row) => row.where === 'bots.b1.private.defaultPersona'), true)
+    assert.deepEqual(usage.map((row) => row.where), ['dsh.defaultPersona', 'bots.b1.private.defaultPersona'], `dsh.enabled=${JSON.stringify(off)} 仍算引用`)
+    assert.equal(deletePersona(cfg, 'usedoff', { config }).error, 'persona_in_use', '未 force 必须 409')
   }
 }))

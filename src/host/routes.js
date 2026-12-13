@@ -1,10 +1,10 @@
 /**
- * persona-hub 只读 + 配置路由（0.5.2）。
+ * persona-hub 只读 + 配置路由。
  *
  *   GET  /personas                 资产列表（key/name/avatar/description/chars）
  *   GET  /persona?key=             预览正文
  *   GET  /config                   dsh + bots + assets + panel
- *   POST /config                   {config:{dsh,bots,assets?,panel?}} → configEditor 保存
+ *   POST /config                   {config:{dsh?,bots?,assets?,panel?}} → configEditor 保存（缺省字段沿用当前）
  *   POST /select                   {key} 设 DSH 默认角色（保存 + 身份提示）
  *   GET  /resolve                  调试：source/bot_id/chat_type/target_id → persona/reason/layer
  *   POST /reload                   清缓存（fs.watch=false 时的手工重读）
@@ -22,14 +22,13 @@ import { importPersona, deletePersona, isUserPersona, checkDirWritable, writesSh
 import { verifyConfigMirror, writeConfigMirror } from './config-mirror.js'
 import { remotePersonasPayload } from './remote-view.js'
 import { identityForPersona } from './role-map.js'
+import { KEY_RE } from './config.js'
+import {
+  PANEL_TABS, POLL_MAX, POLL_MIN, clonePlain, isPlainObject, normalizeAssets, normalizeBots, normalizeDsh, normalizePanel,
+} from './config-normalize.js'
 import { bool, mergePreservingVolatile, value, isEnabled } from './config-values.js'
 
 const PREFIX = '/persona-hub/api'
-export const PANEL_TABS = ['personas', 'bots', 'debug']
-export const KEY_RE = /^[a-z][a-z0-9_-]{0,31}$/
-export const BOT_ID_RE = /^[A-Za-z0-9._:-]{1,128}$/
-const POLL_MIN = 5000
-const POLL_MAX = 600000
 const log = (line) => { try { console.log(line) } catch { /* noop */ } }
 
 /**
@@ -98,13 +97,24 @@ export function applyIdentityHint(ctx, key, { enabled = true, log: logFn = log }
  *   verifyReadBack：保存回读校验（缺省 verifyConfigMirror）；测试可注入抛错/不一致桩。
  */
 export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verifyReadBack }) {
-  /** 保存 + 运行时对象就地更新 + 写跨进程镜像；镜像失败不否定已保存的配置。 */
+  /**
+   * 保存 + 运行时对象就地更新 + 写跨进程镜像；镜像失败不否定已保存的配置。
+   *
+   * 关键：editor.edit 成功会触发宿主按正常 Loader 路径重载本插件（新实例用 schema 归一后的
+   * 配置），旧实例随后仍在跑本函数，因此写回的运行态与镜像**必须也是 schema 归一后的形状**，
+   * 否则旧实例会拿“未补默认值”的原始对象覆盖新实例写好的镜像（实测：mirror 缺
+   * platform/enabled/bindings，重启后路由行为改变）。dsh/bots 由调用方先归一，这里再兜一次。
+   */
   async function commitConfig(next) {
     const editor = ctx?.get?.('configEditor')
     if (!editor || typeof editor.edit !== 'function' || !ctx?.fiber?.entry) {
       return { ok: false, error: 'config_save_unavailable' }
     }
-    const patch = { dsh: next.dsh, bots: next.bots }
+    // 调用方（/config、/select）已完成业务校验；这里只锁形状，避免第二处资产判定分叉。
+    const dsh = { enabled: next.dsh?.enabled === true, defaultPersona: String(next.dsh?.defaultPersona || '') }
+    const bots = normalizeBots(next.bots)
+    if (!bots) return { ok: false, error: 'invalid_bots' }
+    const patch = { dsh, bots }
     if (next.assets) patch.assets = next.assets
     if (next.panel) patch.panel = next.panel
     try {
@@ -114,8 +124,8 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
     }
     // 面板不用等插件重挂才生效：dsh/bots 整组替换（删除语义），assets/panel 叶子合并并保 Ref。
     // 不保 Ref 会让宿主后续 volatile-only 更新静默失效（审计 P1-15）。
-    config.dsh = next.dsh
-    config.bots = next.bots
+    config.dsh = dsh
+    config.bots = bots
     if (next.assets) config.assets = mergePreservingVolatile(isPlainObject(config.assets) ? config.assets : {}, next.assets)
     if (next.panel) config.panel = mergePreservingVolatile(isPlainObject(config.panel) ? config.panel : {}, next.panel)
 
@@ -324,7 +334,7 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
           enabled: isEnabled(config?.dsh?.enabled),
           defaultPersona: String(config?.dsh?.defaultPersona || ''),
         },
-        bots: structuredCloneSafe(config?.bots || {}),
+        bots: clonePlain(config?.bots || {}),
         assets: currentAssets(),
         panel: currentPanel(),
       } })
@@ -336,24 +346,35 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
       const nextCfg = body.value?.config
       if (!isPlainObject(nextCfg)) return sendJson(res, 400, { ok: false, error: 'invalid_config' })
 
-      const dsh = normalizeDsh(nextCfg.dsh, config?.dsh, config)
-      if (!dsh) return sendJson(res, 400, { ok: false, error: 'invalid_config' })
-      if (!isPlainObject(nextCfg.bots) || !isValidBots(nextCfg.bots)) {
-        return sendJson(res, 400, { ok: false, error: 'invalid_bots' })
-      }
-
+      // 先归一 assets：dsh.defaultPersona 的资产校验必须按“保存后”的目录做，
+      // 否则同一次保存里「改资产目录 + 选新目录里的角色」会被误拒（实测 400）。
       let assets
       if (nextCfg.assets !== undefined) {
         assets = normalizeAssets(nextCfg.assets, currentAssets())
         if (!assets) return sendJson(res, 400, { ok: false, error: 'invalid_assets' })
       }
+      let dsh
+      if (nextCfg.dsh === undefined) {
+        // 部分提交：未带 dsh 就沿用运行态，不重做资产校验（已有坏 key 不该挡住别的设置保存）。
+        dsh = { enabled: isEnabled(config?.dsh?.enabled), defaultPersona: String(config?.dsh?.defaultPersona || '') }
+      } else {
+        const cfgForDsh = assets ? { ...config, assets: { ...(config?.assets || {}), ...assets } } : config
+        dsh = normalizeDsh(nextCfg.dsh, config?.dsh, cfgForDsh)
+        if (!dsh) return sendJson(res, 400, { ok: false, error: 'invalid_config' })
+      }
+      // 部分提交：bots 未带＝沿用当前（schema 归一后再写盘/写镜像），不是 400。
+      const bots = nextCfg.bots === undefined
+        ? normalizeBots(clonePlain(config?.bots || {}))
+        : normalizeBots(nextCfg.bots)
+      if (!bots) return sendJson(res, 400, { ok: false, error: 'invalid_bots' })
+
       let panel
       if (nextCfg.panel !== undefined) {
         panel = normalizePanel(nextCfg.panel, currentPanel())
         if (!panel) return sendJson(res, 400, { ok: false, error: 'invalid_panel' })
       }
 
-      const saved = await commitConfig({ dsh, bots: nextCfg.bots, assets, panel })
+      const saved = await commitConfig({ dsh, bots, assets, panel })
       if (!saved.ok) return sendJson(res, 501, saved)
       const hint = applyIdentityHint(ctx, dsh.defaultPersona, { enabled: dsh.enabled })
       return sendJson(res, 200, {
@@ -373,8 +394,8 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
       if (!KEY_RE.test(key)) return sendJson(res, 400, { ok: false, error: 'invalid_key' })
       const got = readPersona(config, key)
       if (!got.ok) return sendJson(res, 400, { ok: false, error: got.error })
-      const nextCfg = { dsh: { ...(config?.dsh || {}), defaultPersona: key }, bots: structuredCloneSafe(config?.bots || {}) }
-      const saved = await commitConfig(nextCfg)
+      const nextDsh = { enabled: isEnabled(config?.dsh?.enabled), defaultPersona: key }
+      const saved = await commitConfig({ dsh: nextDsh, bots: clonePlain(config?.bots || {}) })
       if (!saved.ok) return sendJson(res, 501, saved)
       const hint = applyIdentityHint(ctx, key, { enabled: isEnabled(config?.dsh?.enabled) })
       return sendJson(res, 200, {
@@ -400,12 +421,12 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
         : { persona: resolver(q), reason: 'ok', layer: '' }
       const persona = out?.persona || null
       // /persona 已对远端 403；resolve 的 include_text 也必须同样收口，否则远端能从调试口读到正文。
+      // avatar 可能是绝对路径/URL（remote-view 在 /personas 里同样剥掉），远端一律不外发。
       const includeText = !remote && url.searchParams.get('include_text') === '1'
+      const slim = { personaKey: persona?.personaKey, name: persona?.name, ...(remote ? {} : { avatar: persona?.avatar }) }
       return sendJson(res, 200, {
         ok: true,
-        persona: !persona ? null : includeText ? persona : {
-          personaKey: persona.personaKey, name: persona.name, avatar: persona.avatar,
-        },
+        persona: !persona ? null : includeText ? persona : slim,
         reason: String(out?.reason || ''),
         layer: String(out?.layer || ''),
       })
@@ -418,84 +439,6 @@ export function createRoutes({ config, hook, resolver, ctx, assetsWatcher, verif
 
     return sendJson(res, 404, { ok: false, error: 'not_found' })
   }
-}
-
-function isPlainObject(v) {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v)
-}
-
-function normalizeDsh(next, current, cfg) {
-  if (!isPlainObject(next)) return null
-  const enabled = next.enabled === undefined ? isEnabled(current?.enabled) : next.enabled
-  if (typeof enabled !== 'boolean') return null
-  const defaultPersona = next.defaultPersona === undefined
-    ? String(current?.defaultPersona || '')
-    : next.defaultPersona
-  if (typeof defaultPersona !== 'string' || Array.from(defaultPersona).length > 128) return null
-  // 空＝该层未设（resolver 返回 default_persona_unset）；非空必须与 /select 同一条 key 规则，
-  // 否则能存进一个永远读不到资产的死配置。
-  if (defaultPersona) {
-    if (!KEY_RE.test(defaultPersona)) return null
-    // 资产必须真实可读：读不到的死 key 不许落库（面板标红之外，保存入口自己先拒）。
-    if (!readPersona(cfg, defaultPersona).ok) {
-      log(`[persona-hub] config rejected: dsh.defaultPersona asset missing key=${defaultPersona}`)
-      return null
-    }
-  }
-  return { enabled, defaultPersona }
-}
-
-function normalizeAssets(next, current) {
-  if (!isPlainObject(next)) return null
-  const dir = next.dir === undefined ? String(current?.dir || '') : next.dir
-  if (typeof dir !== 'string' || dir.length > 4096) return null
-  const watch = next.watch === undefined ? current?.watch !== false : next.watch
-  if (typeof watch !== 'boolean') return null
-  return { dir: dir.trim(), watch }
-}
-
-function normalizePanel(next, current) {
-  if (!isPlainObject(next)) return null
-  const allowRemote = next.allowRemote === undefined ? current?.allowRemote === true : next.allowRemote
-  if (typeof allowRemote !== 'boolean') return null
-  const pollMs = next.pollMs === undefined ? Number(current?.pollMs) || 60000 : next.pollMs
-  if (!Number.isInteger(pollMs) || pollMs < POLL_MIN || pollMs > POLL_MAX) return null
-  const tab = next.tab === undefined ? String(current?.tab || 'personas') : next.tab
-  if (typeof tab !== 'string' || !PANEL_TABS.includes(tab)) return null
-  return { allowRemote, pollMs, tab }
-}
-
-function isValidBots(bots) {
-  if (!isPlainObject(bots)) return false
-  for (const [id, bot] of Object.entries(bots)) {
-    if (!BOT_ID_RE.test(id)) return false
-    if (!isPlainObject(bot)) return false
-    if (bot.enabled !== undefined && typeof bot.enabled !== 'boolean') return false
-    if (bot.platform !== undefined) {
-      if (typeof bot.platform !== 'string') return false
-      const platform = bot.platform.trim()
-      if (!platform || platform.toLowerCase() === 'dsh') return false
-    }
-    for (const ch of ['private', 'group']) {
-      const c = bot[ch]
-      if (!isPlainObject(c)) return false
-      if (c.enabled !== undefined && typeof c.enabled !== 'boolean') return false
-      if (c.defaultPersona !== undefined && typeof c.defaultPersona !== 'string') return false
-      if (c.defaultPersona && !KEY_RE.test(c.defaultPersona)) return false
-      if (c.bindings !== undefined) {
-        if (!isPlainObject(c.bindings)) return false
-        for (const [target, key] of Object.entries(c.bindings)) {
-          if (!target || target.length > 128) return false
-          if (typeof key !== 'string' || !KEY_RE.test(key)) return false
-        }
-      }
-    }
-  }
-  return true
-}
-
-function structuredCloneSafe(value) {
-  try { return structuredClone(value) } catch { return JSON.parse(JSON.stringify(value)) }
 }
 
 export { PREFIX }

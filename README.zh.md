@@ -43,7 +43,7 @@
 
 ## 配置
 
-`dsh` 在「角色与资产」、`bots` 在「主体与通道」；`assets` 与 `panel` 在「调试与设置」的设置卡。`dsh/bots/panel` 即时生效，`assets` 组需重挂插件生效。
+`dsh` 在「角色与资产」、`bots` 在「主体与通道」；`assets` 与 `panel` 在「调试与设置」的设置卡。全部字段保存后即时生效（宿主按正常 Loader 路径重载；资产目录变化会自动重挂 watcher）。
 
 | 字段 | 默认 | 场景 | 生效 |
 |---|---|---|---|
@@ -57,8 +57,8 @@
 | `bots.<id>.group.enabled` | `true` | 群聊分支总开关 | 即时 |
 | `bots.<id>.group.defaultPersona` | `''` | 群聊无绑定时的人设；空＝该层 null | 即时 |
 | `bots.<id>.group.bindings` | `{}` | `target_id → persona key` | 即时 |
-| `assets.dir` | `''` | 人设正文目录；空＝`$DSH_HOME/persona-hub/prompts` | 重挂 |
-| `assets.watch` | `true` | 监听资产目录与 meta；关＝只在点「重新加载」时重读 | 重挂 |
+| `assets.dir` | `''` | 人设正文目录；空＝`$DSH_HOME/persona-hub/prompts` | 即时 |
+| `assets.watch` | `true` | 监听资产目录与 meta；关＝只在点「重新加载」时重读 | 即时 |
 | `panel.allowRemote` | `false` | 允许非回环地址**读** `/persona-hub/api/*`；只额外放行 `webServer.host` 绑定地址（默认只允许本机） | 即时 |
 | `panel.pollMs` | `60000` | 面板自动刷新间隔（5000–600000 毫秒） | 即时 |
 | `panel.tab` | `'personas'` | 面板打开时的默认页签（`personas`/`bots`/`debug`） | 即时 |
@@ -71,7 +71,6 @@
 - persona key 只能是 `[a-z][a-z0-9_-]{0,31}`；不支持目录、路径穿越或非 ASCII key。
 - 只读本机文件：**不发任何网络请求**、不写记忆库、不接管 QQ 消息流。
 - 面板 API 默认只允许回环地址；开放远程前请确认网络边界。
-- `assets.dir` / `assets.watch` 改动需要重挂插件（面板会提示）；`dsh`/`bots`/`panel` 即时生效。
 - 出厂只带 `bigfish`；其它角色需自行导入（QQ 角色不随开源包发布）。
 
 ## 卸载影响
@@ -97,9 +96,9 @@ node scripts/i18n-check.mjs   # locale 单一真源：键集、空值、占位�
 node --check lib/client.js    # 客户端手写产物语法门
 ```
 
-`lib/client.js` 是手写零构建产物，文案由 `locale/{zh,en}.json` 经 `node scripts/i18n-check.mjs --write` 生成标记块，不要手改标记块。
+`lib/client.js` 由 `lib/client-src/` 经 `node scripts/build-client.mjs` 拼接生成（产物入库）；文案由 `locale/{zh,en}.json` 经 `node scripts/i18n-check.mjs --write` 生成标记块，不要手改标记块。
 
 ## 状态
 
-状态：0.6.0 —— 路由内核、跨进程镜像、面板 15 个字段全覆盖、重新加载入口、降级原因诊断、只读态、二次确认与 locale 单源已就位。
+状态：0.6.1 —— 路由内核、跨进程镜像、面板 15 个字段全覆盖、首访引导、降级原因诊断、只读态与危险确认、保存回读三态、locale 单源；0.6.x 已完成一次完整面板审计（截图与 facts 存 `docs/images/`）。
 仓库：<https://github.com/xkshct198570/dsh-persona-hub> · 问题与发布：Releases。

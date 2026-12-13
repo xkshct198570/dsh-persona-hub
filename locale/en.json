@@ -112,7 +112,6 @@
   "page.error": "Failed to load: {message}",
   "page.loading": "Loading…",
   "page.note": "The web client and every platform bot share one persona library; resolution falls back per bot → chat type → target, and any disabled layer yields the fallback.",
-  "page.reloadNeeded": "Saved. The assets group (directory/watch) takes effect after remounting the plugin.",
   "page.reloaded": "Persona assets re-read.",
   "page.saved": "Saved",
   "page.savedReadBackFailed": "Saved · read-back failed; after a restart the file is authoritative.",
@@ -150,7 +149,6 @@
   "settings.dirDesc": "Persona text directory; leave empty to use the default directory.",
   "settings.effectInstant": "instant",
   "settings.effectLabel": "Effect",
-  "settings.effectReload": "remount",
   "settings.groupAssets": "Assets",
   "settings.groupPanel": "Panel",
   "settings.pollInvalid": "Poll interval must be between 5000 and 600000 ms.",
@@ -172,5 +170,7 @@
   "page.guideDismiss": "Got it",
   "page.tabHintPersonas": "Persona assets: pick the web default, import or remove user copies.",
   "page.tabHintBots": "Bots and channels: private/group defaults and per-target bindings.",
-  "page.tabHintDebug": "Debug: route resolution, asset directory, remote read-only switch."
+  "page.tabHintDebug": "Debug: route resolution, asset directory, remote read-only switch.",
+  "page.refreshConfirm": "You have unsaved changes; refreshing discards them. Continue?",
+  "res.dirtyHint": "Resolve runs against the saved config; save first so results match your draft."
 }

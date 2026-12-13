@@ -103,7 +103,7 @@ test('设置卡：5 个字段 + 场景/默认/生效 + POST 带 assets/panel', (
   }
   assert.ok(CLIENT.includes("t('settings.defaultLabel')"), '缺少「默认」标注')
   assert.ok(CLIENT.includes("t('settings.effectLabel')"), '缺少「生效」标注')
-  assert.ok(CLIENT.includes("t('settings.effectReload')") && CLIENT.includes("t('settings.effectInstant')"), '生效语义缺失')
+  assert.ok(!CLIENT.includes("t('settings.effectReload')") && CLIENT.includes("t('settings.effectInstant')"), '生效语义缺失')
   assert.match(CLIENT, /config: \{ dsh: target\.dsh, bots: target\.bots, assets: target\.assets, panel: target\.panel \}/,
     'POST /config 必须提交 assets/panel')
 })

@@ -26,7 +26,7 @@ test('面板渲染：初始页签取 panel.tab、设置卡 5 字段、开关保�
   text = h.textOf(h.tree())
   assert.ok(text.includes('设置（资产与面板）'), '设置卡缺失')
   assert.ok(text.includes('默认: /home/x/.dsh/persona-hub/prompts'), 'assets.dir 应显示实际默认路径')
-  assert.ok(text.includes('生效: 重挂') && text.includes('生效: 即时'), '生效语义缺失')
+  assert.ok(text.includes('生效: 即时') && !text.includes('生效: 重挂'), '生效语义缺失')
   const numberInput = h.inputs(h.tree()).find((node) => node.props.type === 'number')
   assert.ok(numberInput, 'pollMs 数值输入缺失')
   assert.equal(String(numberInput.props.value), '60000')

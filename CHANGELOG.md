@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.1 — 2026-12-13（0.6.x 严苛审查：真链路修复 + 面板审计）
+
+- **保存镜像归一**：`POST /config` 保存会触发宿主重载插件；旧实例随后把「未补 schema 默认值」的 `dsh/bots` 写回 `config.json`，覆盖新实例写好的镜像（实测镜像缺 `platform/enabled/bindings`，重启后路由结果变化）。现在保存补丁、运行态与镜像统一走 `src/host/config-normalize.js` 归一（平台名两侧空白一并 trim），三处同形。
+- **部分提交**：`POST /config` 缺 `dsh`/`bots` 时沿用当前配置（不再 400 `invalid_bots`）；同一次保存「换资产目录 + 选新目录角色」按保存后的目录校验资产（旧实现误拒 `invalid_config`）。
+- **远端脱敏补口**：`GET /resolve` 对非回环请求不再返回 `avatar`（可能是绝对路径/URL），与 `/personas` 脱敏同口径。
+- **删除保护看全量引用**：`dsh.enabled=false` 或通道/主体关闭时，配置里仍指向该角色的引用也算引用；未 force 一律 409，避免删出「指向缺失资产」的坏配置。
+- **空正文口径**：resolver 不再把 `text=''` 当命中（`persona_asset_missing`），hook 不注入空段、也不缓存；与 Python `persona_reader` 的 `if not text.strip()` 对齐。
+- **service 版本**：`personaHub.version` 改为读 `package.json`（原写死 `0.5.2`），并加回归锁版本一致。
+- **面板审计修复**（隔离实例 + headless Chromium 截图 16 张，`docs/images/persona-0.6.x-audit-2026-12-13/` + `facts.json`）：
+  - 非选中页签曾出现黑框（`border` shorthand 与 `borderColor` 混用被 React 重置）→ 显式 `borderColor`；页签补 `aria-controls`/`tabpanel`/`aria-label`，窄屏单行可横向滑动。
+  - 删除「assets 组需重挂插件」假提示（实际保存即生效）、设置卡「Effect: remount」→ `instant`。
+  - 窄屏资产行不再逐字断行：名称省略号、字符数与操作组右对齐换行。
+  - 有未保存草稿时刷新先确认；草稿态禁用路由解析并说明原因；参数变化清空旧解析结果。
+  - 导入字数与上限改按 Unicode 码点（与 Host 一致）；资产目录输入框补 `aria-label`。
+- 文档：README 中英测试数/构建说明/生效口径按实测更新；`lib/client.js` 明确为 `client-src` 构建产物。
+- 测试：**171 tests / pass 171 / fail 0**（2026-12-13 实测）；新增 `test/audit-0.6.x-regressions.test.mjs`（host 真链路 6 例）与 `test/client/audit-0.6.x-ui.test.mjs`（面板 5 例）。
+
 ## 0.6.0 — 2026-12-05（用户视角首屏 + 首访引导 + 试装反馈入口）
 
 - **README 双语首屏重排**：痛点三条 → 一句话 → 安装 → 60 秒上手 → 三页签表；版本流水账下沉。

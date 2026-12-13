@@ -57,8 +57,8 @@ Subagent sessions do not receive the web persona: the hook checks session metada
 | `bots.<id>.group.enabled` | `true` | Group-channel switch | immediately |
 | `bots.<id>.group.defaultPersona` | `''` | Group fallback; empty = `null` | immediately |
 | `bots.<id>.group.bindings` | `{}` | `target_id → persona key` | immediately |
-| `assets.dir` | `''` | Persona body directory; empty = `$DSH_HOME/persona-hub/prompts` | remount |
-| `assets.watch` | `true` | Watch assets and meta; off = reload only from the panel | remount |
+| `assets.dir` | `''` | Persona body directory; empty = `$DSH_HOME/persona-hub/prompts` | immediately |
+| `assets.watch` | `true` | Watch assets and meta; off = reload only from the panel | immediately |
 | `panel.allowRemote` | `false` | Allow non-loopback access to `/persona-hub/api/*` | immediately |
 | `panel.pollMs` | `60000` | Panel refresh interval (5000–600000 ms) | immediately |
 | `panel.tab` | `'personas'` | Initial panel tab (`personas` / `bots` / `debug`) | immediately |
@@ -94,13 +94,13 @@ Uninstalling the plugin does not delete user data. Deleting `$DSH_HOME/persona-h
 ## Development
 
 ```bash
-npm test                      # 145 tests: host / resolver / routes / store / hook / client
+npm test                      # 171 tests: host / resolver / routes / store / hook / client
 npm run check                 # manifest / exports / files / forbidden-pattern scan
 node scripts/i18n-check.mjs   # locale single source: keys, placeholders, generated client block
 node --check lib/client.js    # client bundle syntax gate
 ```
 
-`lib/client.js` is a hand-written no-build artifact. Locale strings are generated from `locale/{zh,en}.json` by `node scripts/i18n-check.mjs --write`; do not edit the generated block by hand.
+`lib/client.js` is built from `lib/client-src/` by `node scripts/build-client.mjs`; commit the rebuilt artifact. Locale strings are generated from `locale/{zh,en}.json` by `node scripts/i18n-check.mjs --write`; do not edit the generated block by hand.
 
 ## License
 

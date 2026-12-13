@@ -60,7 +60,9 @@ export function createResolver({ config, store }) {
     const k = String(key || '').trim()
     if (!k) return null
     const got = store.readPersona(config, k)
-    if (!got || got.ok !== true) return null
+    // 空正文＝没有可注入的人设（与 Python persona_reader 的 `if not text.strip(): return None` 同口径），
+    // 不能返回一个 text='' 的“命中”——调用方会以为路由成功却注入空段。
+    if (!got || got.ok !== true || !String(got.text || '').trim()) return null
     return {
       personaKey: k,
       name: String(got.meta?.name || k),

@@ -32,7 +32,7 @@ For development use `link:<repository-directory>`. Requires DSH `>=0.2.2-rc.5 <0
 
 ## Configuration
 
-`dsh.*` and `bots.*` apply immediately; `assets.dir` / `assets.watch` need a plugin remount; `panel.*` controls loopback access, refresh interval and the initial tab. See the README for the full 15-field table.
+Every field applies immediately after save (`dsh`/`bots`/`panel`; `assets.dir`/`assets.watch` reattach the watcher); `panel.*` controls loopback access, refresh interval and the initial tab. See the README for the full 15-field table.
 
 ## Standalone and coexistence
 
